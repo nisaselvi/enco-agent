@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENCO Agent — Giriş</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 40px;
+      width: 360px;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo h1 { color: #f1f5f9; font-size: 22px; font-weight: 700; }
+    .logo p { color: #64748b; font-size: 13px; margin-top: 4px; }
+    label { display: block; color: #94a3b8; font-size: 13px; margin-bottom: 6px; }
+    .input-wrap { position: relative; margin-bottom: 16px; }
+    .input-wrap input { margin-bottom: 0; }
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #f1f5f9;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: #3b82f6; }
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #64748b;
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px;
+      width: auto;
+    }
+    .toggle-pw:hover { color: #94a3b8; }
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .login-btn:hover { background: #2563eb; }
+    .login-btn:disabled { background: #334155; cursor: not-allowed; }
+    .error {
+      background: #450a0a;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <h1>ENCO Agent</h1>
+      <p>Admin Paneli</p>
+    </div>
+    <div class="error" id="error"></div>
+    <label for="email">E-posta</label>
+    <div class="mb">
+      <input type="email" id="email" placeholder="admin@enco.com.tr" />
+    </div>
+    <label for="password">Şifre</label>
+    <div class="input-wrap mb">
+      <input type="password" id="password" placeholder="••••••••" />
+      <button class="toggle-pw" type="button" id="toggleBtn" title="Şifreyi göster/gizle">👁</button>
+    </div>
+    <button class="login-btn" id="loginBtn">Giriş Yap</button>
+  </div>
+  <script src="/login.js"></script>
+</body>
+</html>

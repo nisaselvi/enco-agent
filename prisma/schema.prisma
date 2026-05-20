@@ -1,0 +1,121 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Gelen iletişim formları
+model ContactForm {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String
+  phone       String?
+  message     String
+  label       String?
+  labelReason String?
+  status      String   @default("new")       // new | completed
+  ackToken    String   @unique @default(cuid())
+  completedAt DateTime?
+  mailSent    Boolean  @default(false)
+  mailSentAt  DateTime?
+  source      String   @default("webhook")
+  rawPayload  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// CV havuzundan gelen başvurular
+model CvSubmission {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String
+  cvFileUrl   String?
+  cvText      String?
+  label       String?
+  labelReason String?
+  status      String   @default("new")
+  ackToken    String   @unique @default(cuid())
+  completedAt DateTime?
+  mailSent    Boolean  @default(false)
+  mailSentAt  DateTime?
+  source      String   @default("webhook")
+  rawPayload  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ENCO'daki iş ilanları (senkron)
+model JobListing {
+  id              String   @id @default(cuid())
+  encoId          String   @unique  // ENCO admin panel ID
+  title           String
+  position        String
+  description     String?
+  publishedAt     DateTime?
+  deadline        DateTime?
+  applications    JobApplication[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Departman → Mail routing tablosu
+model DepartmentRouting {
+  id          String   @id @default(cuid())
+  label       String   @unique  // "driver_application", "human_resources" vs.
+  displayName String
+  email       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Hizmet talepleri (enco.com.tr'deki farklı sayfalardan gelen)
+model ServiceRequest {
+  id           String    @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  message      String
+  serviceType  String?
+  label        String?
+  labelReason  String?
+  status       String    @default("new")
+  ackToken     String    @unique @default(cuid())
+  completedAt  DateTime?
+  mailSent     Boolean   @default(false)
+  mailSentAt   DateTime?
+  source       String    @default("webhook")
+  rawPayload   Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// İş ilanına bağlı başvurular
+model JobApplication {
+  id           String    @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  cvFileUrl    String?
+  jobListingId String?
+  jobListing   JobListing? @relation(fields: [jobListingId], references: [id])
+  label        String?
+  labelReason  String?
+  status       String    @default("new")
+  ackToken     String    @unique @default(cuid())
+  completedAt  DateTime?
+  mailSent     Boolean   @default(false)
+  mailSentAt   DateTime?
+  source       String    @default("webhook")
+  rawPayload   Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime @updatedAt
+}

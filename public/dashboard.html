@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENCO Agent — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav .brand { font-weight: 700; font-size: 17px; color: #f1f5f9; }
+    nav .tabs { display: flex; gap: 4px; }
+    nav .tab {
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #94a3b8;
+      border: none;
+      background: none;
+      transition: all 0.15s;
+    }
+    nav .tab:hover { background: #334155; color: #f1f5f9; }
+    nav .tab.active { background: #3b82f6; color: #fff; }
+    nav .logout {
+      padding: 7px 14px;
+      border-radius: 6px;
+      background: none;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav .logout:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* MAIN */
+    main { padding: 24px; max-width: 1280px; margin: 0 auto; }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .stat-card .label { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card .total { font-size: 32px; font-weight: 700; margin: 8px 0 4px; }
+    .stat-card .sub { font-size: 12px; color: #64748b; }
+    .stat-card .sub span { margin-right: 12px; }
+    .stat-card .sub .new { color: #f59e0b; }
+    .stat-card .sub .done { color: #22c55e; }
+
+    /* SECTION */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-header h2 { font-size: 16px; font-weight: 600; }
+    .filter-group { display: flex; gap: 6px; }
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: none;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+
+    /* TABLE */
+    .table-wrap {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #162032;
+      padding: 11px 14px;
+      text-align: left;
+      color: #64748b;
+      font-weight: 500;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #334155;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid #1e293b; color: #cbd5e1; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #162032; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-new { background: #451a03; color: #f59e0b; }
+    .badge-completed { background: #052e16; color: #22c55e; }
+    .badge-label {
+      background: #1e3a5f;
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .badge-yes { background: #052e16; color: #22c55e; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+    .badge-no { background: #1e1b4b; color: #a5b4fc; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+
+    .empty { text-align: center; padding: 48px; color: #475569; }
+
+    /* PAGINATION */
+    .pagination { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+    .page-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: none;
+      color: #94a3b8;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-info { padding: 6px 12px; font-size: 13px; color: #64748b; }
+
+    .loading { text-align: center; padding: 48px; color: #475569; }
+    
+    .refresh-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: none;
+      color: #94a3b8;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .refresh-btn:hover { border-color: #3b82f6; color: #3b82f6; }
+    
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      nav .tabs { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">ENCO Agent</span>
+  <div class="tabs">
+    <button class="tab active" data-tab="contact">İletişim</button>
+    <button class="tab" data-tab="service">Hizmet Talepleri</button>
+    <button class="tab" data-tab="test" style="color:#f59e0b">⚡ Test</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="refresh-btn" id="refreshBtn">↻ Yenile</button>
+    <button class="logout" id="logoutBtn">Çıkış</button>
+  </div>
+</nav>
+
+<main>
+  <!-- STATS -->
+  <div class="stats-grid" id="statsGrid" style="grid-template-columns: repeat(2, 1fr)">
+    <div class="stat-card"><div class="label">İletişim Formları</div><div class="total" id="s-contact-total">—</div><div class="sub"><span class="new" id="s-contact-new">— yeni</span><span class="done" id="s-contact-done">— tamamlandı</span></div></div>
+    <div class="stat-card"><div class="label">Hizmet Talepleri</div><div class="total" id="s-service-total">—</div><div class="sub"><span class="new" id="s-service-new">— yeni</span><span class="done" id="s-service-done">— tamamlandı</span></div></div>
+  </div>
+
+  <!-- TABLE SECTION -->
+  <div class="section-header">
+    <h2 id="sectionTitle">İletişim Formları</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="all">Tümü</button>
+        <button class="filter-btn" data-filter="new">Yeni</button>
+        <button class="filter-btn" data-filter="completed">Tamamlandı</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div id="tableContainer" class="loading">Yükleniyor...</div>
+  </div>
+
+  <div class="pagination">
+    <button class="page-btn" id="prevBtn">← Önceki</button>
+    <span class="page-info" id="pageInfo"></span>
+    <button class="page-btn" id="nextBtn">Sonraki →</button>
+  </div>
+</main>
+<script src="/dashboard.js"></script>
+</body>
+</html>
